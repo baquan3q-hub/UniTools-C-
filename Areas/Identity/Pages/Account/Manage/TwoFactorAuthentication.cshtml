@@ -1,0 +1,28 @@
+@page
+@model TwoFactorAuthenticationModel
+@{
+    ViewData["Title"] = "Xác thực hai lớp";
+}
+
+<div class="container mt-4">
+    <h1>Tài khoản của tôi</h1>
+    <h4>Quản lý thông tin tài khoản</h4>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <partial name="_ManageNav" />
+        </div>
+
+        <div class="col-md-7">
+            <h2>Xác thực hai lớp (2FA)</h2>
+            <h4>Ứng dụng xác thực</h4>
+
+            <p class="text-muted">
+                Chức năng xác thực hai lớp giúp tăng độ an toàn cho tài khoản. Hiện tại UniTools chưa cấu hình ứng dụng xác thực bên ngoài.
+            </p>
+
+            <button type="button" class="btn btn-primary" disabled>Thêm ứng dụng xác thực</button>
+        </div>
+    </div>
+</div>

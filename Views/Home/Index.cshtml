@@ -1,0 +1,272 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+    var roadmapItems = new[]
+    {
+        new
+        {
+            Step = 1,
+            Title = "Kiểm tra số nguyên tố",
+            Description = "Nhập một số nguyên và kiểm tra số đó có phải số nguyên tố hay không.",
+            Tags = new[] { "Điều kiện", "Vòng lặp" },
+            Action = "Prime",
+            Icon = "prime"
+        },
+        new
+        {
+            Step = 2,
+            Title = "Tính giai thừa",
+            Description = "Tính giai thừa của một số nguyên không âm bằng vòng lặp.",
+            Tags = new[] { "Vòng lặp" },
+            Action = "Factorial",
+            Icon = "factorial"
+        },
+        new
+        {
+            Step = 3,
+            Title = "Tìm UCLN và BCNN",
+            Description = "Nhập hai số nguyên để tìm ước chung lớn nhất và bội chung nhỏ nhất.",
+            Tags = new[] { "Thuật toán", "Toán học" },
+            Action = "GcdLcm",
+            Icon = "gcd"
+        },
+        new
+        {
+            Step = 4,
+            Title = "Sắp xếp dãy số",
+            Description = "Nhập dãy số bất kỳ và sắp xếp tăng dần hoặc giảm dần.",
+            Tags = new[] { "Mảng", "Thuật toán" },
+            Action = "SortNumbers",
+            Icon = "sort"
+        },
+        new
+        {
+            Step = 5,
+            Title = "Tính diện tích và chu vi",
+            Description = "Tính diện tích và chu vi của các hình cơ bản như hình vuông, hình chữ nhật, hình tròn, tam giác.",
+            Tags = new[] { "Công thức", "Điều kiện" },
+            Action = "Geometry",
+            Icon = "geometry"
+        },
+        new
+        {
+            Step = 6,
+            Title = "Giải phương trình",
+            Description = "Giải phương trình bậc nhất và bậc hai, hiển thị nghiệm trực tiếp.",
+            Tags = new[] { "Điều kiện", "Toán học" },
+            Action = "Equation",
+            Icon = "equation"
+        }
+    };
+}
+
+<section class="hero-section">
+    <div class="hero-canvas" aria-hidden="true">
+        <span class="hero-shape hero-shape-a"></span>
+        <span class="hero-shape hero-shape-b"></span>
+        <span class="hero-shape hero-shape-c"></span>
+    </div>
+
+    <div class="container-xl hero-content">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="hero-kicker">UniTools</div>
+                <h1 class="hero-title mb-3">Bộ công cụ học tập cho sinh viên</h1>
+                <p class="hero-text mb-4">
+                    Tra cứu GPA, ước tính học phí và quản lý thông tin học tập trong một giao diện đơn giản, dễ sử dụng.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary btn-lg" asp-controller="Grade" asp-action="Index">Tính GPA</a>
+                    <a class="btn btn-outline-primary btn-lg" asp-controller="Tuition" asp-action="Index">Ước tính học phí</a>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <a class="card-link" asp-controller="Grade" asp-action="Index">
+                    <div class="hero-feature-card">
+                        <div class="feature-icon mb-4">GPA</div>
+                        <div class="hero-feature-eyebrow">Công cụ nổi bật</div>
+                        <h2>Tra cứu điểm GPA</h2>
+                        <p>
+                            Tính điểm học phần, GPA học kỳ, GPA tích lũy và GPA kỳ vọng theo dữ liệu bạn nhập.
+                        </p>
+                        <span class="btn btn-primary">Tính GPA ngay</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container-xl">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Tính năng chính</h2>
+            <p class="section-subtitle mx-auto mt-2 mb-0">Chọn công cụ bạn cần và nhập dữ liệu để hệ thống tự động tính toán kết quả.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <a class="card-link" asp-controller="Grade" asp-action="Index">
+                    <div class="feature-card p-4 p-lg-5">
+                        <div class="feature-icon mb-4">GPA</div>
+                        <h3 class="fw-bold mb-2">Tra cứu điểm GPA</h3>
+                        <p class="text-secondary mb-4">Tính điểm học phần và theo dõi kết quả học tập từ dữ liệu bạn nhập.</p>
+                        <ul class="feature-benefits">
+                            <li>Tính GPA học kỳ</li>
+                            <li>Tính GPA tích lũy</li>
+                            <li>Dự đoán GPA kỳ vọng</li>
+                        </ul>
+                        <span class="btn btn-primary">Tính GPA ngay</span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-6">
+                <a class="card-link" asp-controller="Tuition" asp-action="Index">
+                    <div class="feature-card p-4 p-lg-5">
+                        <div class="feature-icon mb-4" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" role="img" focusable="false">
+                                <path d="M7 3h10a2 2 0 0 1 2 2v16l-3-1.8-3 1.8-3-1.8L7 21V5a2 2 0 0 1 2-2Z" />
+                                <path d="M9.5 8h5" />
+                                <path d="M9.5 12h5" />
+                                <path d="M9.5 16h3" />
+                            </svg>
+                        </div>
+                        <h3 class="fw-bold mb-2">Ước tính học phí</h3>
+                        <p class="text-secondary mb-4">Tính học phí dự kiến theo số tín chỉ, đơn giá tín chỉ và mức miễn giảm.</p>
+                        <ul class="feature-benefits">
+                            <li>Nhập số tín chỉ</li>
+                            <li>Chọn mức miễn giảm</li>
+                            <li>Ước tính tổng học phí</li>
+                        </ul>
+                        <span class="btn btn-primary">Tính học phí ngay</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="programming-roadmap-section">
+    <div class="container-xl">
+        <div class="roadmap-shell">
+            <div class="roadmap-heading">
+                <div>
+                    <div class="hero-kicker">UniTools</div>
+                    <h2 class="section-title">Lộ trình luyện tư duy lập trình</h2>
+                    <p class="section-subtitle mt-3 mb-0">
+                        Khám phá các công cụ thực hành từ cơ bản đến nâng cao, giúp rèn luyện điều kiện, vòng lặp, mảng và tư duy giải bài toán.
+                    </p>
+                </div>
+            </div>
+
+            <div class="roadmap-list">
+                @foreach (var item in roadmapItems)
+                {
+                    <article class="roadmap-row">
+                        <div class="roadmap-step" aria-hidden="true">
+                            <span>@item.Step</span>
+                        </div>
+
+                        <a class="roadmap-card" asp-controller="ProgrammingTools" asp-action="@item.Action">
+                            <div class="roadmap-icon roadmap-icon-@item.Icon" aria-hidden="true">
+                                @switch (item.Icon)
+                                {
+                                    case "prime":
+                                        <svg viewBox="0 0 64 64" focusable="false">
+                                            <circle cx="27" cy="27" r="15" />
+                                            <path d="M38 38 51 51" />
+                                            <path d="M20 27l5 5 10-12" />
+                                        </svg>
+                                        break;
+                                    case "factorial":
+                                        <span>n!</span>
+                                        break;
+                                    case "gcd":
+                                        <svg viewBox="0 0 64 64" focusable="false">
+                                            <circle cx="22" cy="34" r="10" />
+                                            <circle cx="42" cy="30" r="10" />
+                                            <path d="M31 32h2" />
+                                            <path d="M18 34h8" />
+                                            <path d="M38 30h8" />
+                                            <path d="M22 30v8" />
+                                            <path d="M42 26v8" />
+                                        </svg>
+                                        break;
+                                    case "sort":
+                                        <svg viewBox="0 0 64 64" focusable="false">
+                                            <path d="M14 18h22M14 32h18M14 46h24" />
+                                            <path d="M47 17v30" />
+                                            <path d="M47 17l-7 7" />
+                                            <path d="M47 17l7 7" />
+                                            <path d="M47 47l-7-7" />
+                                            <path d="M47 47l7-7" />
+                                        </svg>
+                                        break;
+                                    case "geometry":
+                                        <svg viewBox="0 0 64 64" focusable="false">
+                                            <rect x="12" y="13" width="15" height="15" rx="1" />
+                                            <circle cx="39" cy="20.5" r="8.5" />
+                                            <path d="M45 46 54 30 63 46Z" />
+                                            <path d="M10 50h38" />
+                                            <path d="M16 45v5" />
+                                            <path d="M24 45v5" />
+                                            <path d="M32 45v5" />
+                                            <path d="M40 45v5" />
+                                        </svg>
+                                        break;
+                                    default:
+                                        <svg viewBox="0 0 64 64" focusable="false">
+                                            <rect x="13" y="14" width="38" height="36" rx="5" />
+                                            <path d="M20 24h24" />
+                                            <path d="M23 33 32 42" />
+                                            <path d="M32 33 23 42" />
+                                            <path d="M39 33v9" />
+                                            <path d="M34.5 37.5h9" />
+                                        </svg>
+                                        break;
+                                }
+                            </div>
+
+                            <div class="roadmap-copy">
+                                <h3>@item.Title</h3>
+                                <p>@item.Description</p>
+                            </div>
+
+                            <div class="roadmap-tags">
+                                @foreach (var tag in item.Tags)
+                                {
+                                    <span class="skill-tag">@tag</span>
+                                }
+                            </div>
+
+                            <span class="roadmap-button">
+                                Mở công cụ
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path d="M5 12h14" />
+                                    <path d="m13 6 6 6-6 6" />
+                                </svg>
+                            </span>
+                        </a>
+                    </article>
+                }
+            </div>
+
+            <div class="roadmap-callout">
+                <div class="callout-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M22 10 12 5 2 10l10 5 10-5Z" />
+                        <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
+                    </svg>
+                </div>
+                <div>
+                    <h3>Luyện tập theo lộ trình</h3>
+                    <p>Bắt đầu từ những công cụ cơ bản, sau đó nâng dần lên các bài toán thuật toán và toán học để phát triển tư duy toàn diện.</p>
+                </div>
+                <svg class="callout-plane" viewBox="0 0 120 42" aria-hidden="true" focusable="false">
+                    <path d="M4 32c24-28 46 14 72-8" />
+                    <path d="m78 24 34-18-12 30-7-12-15 0Z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>

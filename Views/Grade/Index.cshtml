@@ -1,0 +1,507 @@
+@using System.Linq
+@using System.Text.Json
+@model UniTools.Models.GradeCalculatorViewModel
+
+@{
+    ViewData["Title"] = "Tra cứu điểm";
+}
+
+<section class="page-hero">
+    <div class="container-xl">
+        <h1 class="page-title mb-3">Tra cứu điểm</h1>
+        <p class="lead text-secondary mb-0">
+            Tính điểm học phần, GPA học kỳ, GPA tích lũy và GPA kỳ vọng theo dữ liệu bạn nhập.
+        </p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container-xl">
+        <form asp-action="Index" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="grade-grid">
+                <div>
+                    <div class="form-card">
+                        <div class="ut-card-header">
+                            <h5>Thông tin tra cứu</h5>
+                        </div>
+
+                        <div class="ut-card-body">
+                            <div class="mb-4">
+                                <label asp-for="CalculationType" class="form-label fw-bold">Chọn nội dung cần tính</label>
+                                <select asp-for="CalculationType" class="form-select form-select-lg" id="calculationType">
+                                    <option value="HocPhan">Điểm trung bình học phần</option>
+                                    <option value="HocKy">Điểm trung bình học kỳ</option>
+                                    <option value="TichLuy">Điểm trung bình tích lũy GPA</option>
+                                    <option value="KyVong">Tính điểm GPA kỳ vọng</option>
+                                </select>
+                            </div>
+
+                            <div id="sectionHocPhan" class="calculator-section">
+                                <div class="alert alert-info mb-4">
+                                    Nhập các đầu điểm của một học phần. Tổng phần trăm của các đầu điểm phải bằng <strong>100%</strong>.
+                                </div>
+
+                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+                                    <div>
+                                        <h5 class="fw-bold mb-1">Danh sách đầu điểm</h5>
+                                        <div class="text-secondary small">Có thể thêm hoặc xóa đầu điểm tùy theo cấu trúc môn học.</div>
+                                    </div>
+                                    <button type="button" class="btn btn-success" id="btnAddComponent">+ Thêm đầu điểm</button>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center" style="width: 64px;">STT</th>
+                                                <th>Đầu điểm</th>
+                                                <th style="width: 150px;">% điểm</th>
+                                                <th style="width: 150px;">Điểm</th>
+                                                <th style="width: 112px;">Thao tác</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="componentTableBody"></tbody>
+                                    </table>
+                                </div>
+
+                                <div class="alert alert-warning mt-3 mb-0">
+                                    Lưu ý: Tổng phần trăm của tất cả đầu điểm phải bằng <strong>100%</strong>.
+                                </div>
+                            </div>
+
+                            <div id="sectionCourses" class="calculator-section">
+                                <div class="alert alert-info mb-4">
+                                    Nhập danh sách môn học, số tín chỉ và điểm hệ 10. UniTools sẽ tự quy đổi sang điểm hệ 4 theo thang VNU.
+                                </div>
+
+                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+                                    <div>
+                                        <h5 class="fw-bold mb-1">Danh sách môn học</h5>
+                                        <div class="text-secondary small">Dữ liệu này dùng cho GPA học kỳ và GPA tích lũy.</div>
+                                    </div>
+                                    <button type="button" class="btn btn-success" id="btnAddCourse">+ Thêm môn học</button>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center" style="width: 64px;">STT</th>
+                                                <th>Tên môn</th>
+                                                <th style="width: 140px;">Số tín chỉ</th>
+                                                <th style="width: 150px;">Điểm hệ 10</th>
+                                                <th style="width: 112px;">Thao tác</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="courseTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div id="sectionGpaInfo" class="calculator-section">
+                                <div class="alert alert-info mb-4">
+                                    Nhập thông tin GPA cá nhân để tính GPA tích lũy hoặc GPA kỳ vọng.
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label asp-for="CurrentGpa" class="form-label fw-semibold"></label>
+                                        <input asp-for="CurrentGpa" class="form-control" type="text" inputmode="decimal" autocomplete="off" placeholder="Ví dụ: 3.34 hoặc 3,34" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="CompletedCredits" class="form-label fw-semibold"></label>
+                                        <input asp-for="CompletedCredits" class="form-control" placeholder="Ví dụ: 48" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="TargetGpa" class="form-label fw-semibold"></label>
+                                        <input asp-for="TargetGpa" class="form-control" type="text" inputmode="decimal" autocomplete="off" placeholder="Ví dụ: 3.60 hoặc 3,60" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="TotalCredits" class="form-label fw-semibold"></label>
+                                        <input asp-for="TotalCredits" class="form-control" placeholder="Ví dụ: 120" />
+                                    </div>
+                                </div>
+
+                                <div id="degreeTargetBox" class="mt-3">
+                                    <label class="form-label fw-semibold">Chọn loại bằng mong muốn</label>
+                                    <select class="form-select">
+                                        <option>Xuất sắc: 3.60 - 4.00</option>
+                                        <option>Giỏi: 3.20 - 3.59</option>
+                                        <option>Khá: 2.50 - 3.19</option>
+                                        <option>Trung bình: 2.00 - 2.49</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg px-4">Tính kết quả</button>
+                                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">Về trang chủ</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-card reference-card mt-4">
+                        <div class="ut-card-body">
+                            <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1">Bảng quy đổi tham khảo</h5>
+                                    <div class="text-secondary small">Quy đổi điểm học phần sang điểm chữ và điểm hệ 4 theo thang VNU.</div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Thang điểm 10</th>
+                                            <th>Điểm chữ VNU</th>
+                                            <th>Điểm hệ 4</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>9.0 - 10.0</td><td>A+</td><td>4.0</td></tr>
+                                        <tr><td>8.5 - 8.9</td><td>A</td><td>3.7</td></tr>
+                                        <tr><td>8.0 - 8.4</td><td>B+</td><td>3.5</td></tr>
+                                        <tr><td>7.0 - 7.9</td><td>B</td><td>3.0</td></tr>
+                                        <tr><td>6.5 - 6.9</td><td>C+</td><td>2.5</td></tr>
+                                        <tr><td>5.5 - 6.4</td><td>C</td><td>2.0</td></tr>
+                                        <tr><td>5.0 - 5.4</td><td>D+</td><td>1.5</td></tr>
+                                        <tr><td>4.0 - 4.9</td><td>D</td><td>1.0</td></tr>
+                                        <tr><td>Dưới 4.0</td><td>F</td><td>0</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="result-card sticky-result">
+                    <div class="ut-card-header">
+                        <h4>Kết quả tra cứu</h4>
+                    </div>
+                    <div class="ut-card-body">
+                        @if (Model.HasResult)
+                        {
+                            <div class="mb-3 text-secondary">@Model.ResultTitle</div>
+                            <div class="result-value mb-3">@Model.ResultValue</div>
+                            <div class="result-note">@Model.ResultMessage</div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-secondary mb-4">
+                                Kết quả sẽ hiển thị tại đây sau khi bạn nhập dữ liệu và bấm <strong>Tính kết quả</strong>.
+                            </div>
+                        }
+
+                        <hr class="my-4" />
+
+                        <h6 class="fw-bold mb-3">Gợi ý sử dụng</h6>
+                        <ul class="text-secondary mb-0 ps-3">
+                            <li>Điểm học phần dùng thang điểm 10.</li>
+                            <li>GPA học kỳ và tích lũy nhập điểm hệ 10; hệ thống tự quy đổi sang hệ 4 chuẩn VNU.</li>
+                            <li>Với GPA kỳ vọng, hãy nhập GPA hiện tại, tín chỉ đã tích lũy và tổng tín chỉ toàn khóa.</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        let components = @Html.Raw(JsonSerializer.Serialize(
+                    Model.Components.Select(x => new
+                    {
+                            name = x.Name ?? "",
+                            percent = x.Percent,
+                            score = x.Score
+                    })
+            ));
+
+    let courses = @Html.Raw(JsonSerializer.Serialize(
+                Model.Courses.Select(x => new
+                {
+                        courseName = x.CourseName ?? "",
+                        credits = x.Credits,
+                        grade10 = x.Grade10
+                })
+        ));
+
+    if (!components || components.length === 0) {
+        components = [
+            { name: "Chuyên cần", percent: 10, score: 0 },
+            { name: "Giữa kỳ", percent: 30, score: 0 },
+            { name: "Cuối kỳ", percent: 60, score: 0 }
+        ];
+    }
+
+        if (!courses || courses.length === 0) {
+            courses = [
+                { courseName: "", credits: 0, grade10: 0 },
+                { courseName: "", credits: 0, grade10: 0 },
+                { courseName: "", credits: 0, grade10: 0 }
+            ];
+        }
+
+        function renderComponentRows() {
+            const tbody = document.getElementById("componentTableBody");
+            tbody.innerHTML = "";
+
+            components.forEach(function (item, index) {
+                const row = document.createElement("tr");
+
+                row.innerHTML = `
+                    <td class="text-center fw-semibold">
+                        ${index + 1}
+                    </td>
+
+                    <td>
+                        <input
+                            type="text"
+                            name="Components[${index}].Name"
+                            value="${escapeHtml(item.name)}"
+                            class="form-control component-name"
+                            placeholder="Ví dụ: Giữa kỳ" />
+                    </td>
+
+                    <td>
+                        <input
+                            type="text"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            name="Components[${index}].Percent"
+                            value="${item.percent}"
+                            class="form-control component-percent"
+                            min="0"
+                            max="100"
+                            placeholder="% điểm" />
+                    </td>
+
+                    <td>
+                        <input
+                            type="text"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            name="Components[${index}].Score"
+                            value="${formatInitialNumber(item.score)}"
+                            class="form-control component-score"
+                            min="0"
+                            max="10"
+                            placeholder="Điểm hệ 10" />
+                    </td>
+
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm w-100" onclick="deleteComponent(${index})">
+                            Xóa
+                        </button>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderCourseRows() {
+            const tbody = document.getElementById("courseTableBody");
+            tbody.innerHTML = "";
+
+            courses.forEach(function (item, index) {
+                const row = document.createElement("tr");
+
+                row.innerHTML = `
+                    <td class="text-center fw-semibold">
+                        ${index + 1}
+                    </td>
+
+                    <td>
+                        <input
+                            type="text"
+                            name="Courses[${index}].CourseName"
+                            value="${escapeHtml(item.courseName)}"
+                            class="form-control course-name"
+                            placeholder="Tên môn ${index + 1}" />
+                    </td>
+
+                    <td>
+                        <input
+                            type="number"
+                            name="Courses[${index}].Credits"
+                            value="${formatInitialNumber(item.credits)}"
+                            class="form-control course-credits"
+                            min="0"
+                            placeholder="Số tín chỉ" />
+                    </td>
+
+                    <td>
+                        <input
+                            type="text"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            name="Courses[${index}].Grade10"
+                            value="${formatInitialNumber(item.grade10)}"
+                            class="form-control course-grade10"
+                            min="0"
+                            max="10"
+                            placeholder="Điểm hệ 10" />
+                    </td>
+
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm w-100" onclick="deleteCourse(${index})">
+                            Xóa
+                        </button>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        function syncComponentsFromTable() {
+            const rows = document.querySelectorAll("#componentTableBody tr");
+
+            components = Array.from(rows).map(function (row) {
+                return {
+                    name: row.querySelector(".component-name").value,
+                    percent: row.querySelector(".component-percent").value,
+                    score: row.querySelector(".component-score").value
+                };
+            });
+        }
+
+        function syncCoursesFromTable() {
+            const rows = document.querySelectorAll("#courseTableBody tr");
+
+            courses = Array.from(rows).map(function (row) {
+                return {
+                    courseName: row.querySelector(".course-name").value,
+                    credits: row.querySelector(".course-credits").value,
+                    grade10: row.querySelector(".course-grade10").value
+                };
+            });
+        }
+
+        function addComponent() {
+            syncComponentsFromTable();
+
+            components.push({
+                name: "",
+                percent: 0,
+                score: 0
+            });
+
+            renderComponentRows();
+
+            const lastInput = document.querySelector("#componentTableBody tr:last-child .component-name");
+
+            if (lastInput) {
+                lastInput.focus();
+            }
+        }
+
+        function deleteComponent(index) {
+            syncComponentsFromTable();
+
+            if (components.length <= 1) {
+                alert("Phải có ít nhất 1 đầu điểm.");
+                return;
+            }
+
+            components.splice(index, 1);
+            renderComponentRows();
+        }
+
+        function addCourse() {
+            syncCoursesFromTable();
+
+            courses.push({
+                courseName: "",
+                credits: 0,
+                grade10: 0
+            });
+
+            renderCourseRows();
+
+            const lastInput = document.querySelector("#courseTableBody tr:last-child .course-name");
+
+            if (lastInput) {
+                lastInput.focus();
+            }
+        }
+
+        function deleteCourse(index) {
+            syncCoursesFromTable();
+
+            if (courses.length <= 1) {
+                alert("Phải có ít nhất 1 môn học.");
+                return;
+            }
+
+            courses.splice(index, 1);
+            renderCourseRows();
+        }
+
+        function escapeHtml(value) {
+            if (value === null || value === undefined) {
+                return "";
+            }
+
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function formatInitialNumber(value) {
+            if (value === null || value === undefined || Number(value) === 0) {
+                return "";
+            }
+
+            return value;
+        }
+
+        function updateCalculatorSections() {
+            const type = document.getElementById("calculationType").value;
+
+            const sectionHocPhan = document.getElementById("sectionHocPhan");
+            const sectionCourses = document.getElementById("sectionCourses");
+            const sectionGpaInfo = document.getElementById("sectionGpaInfo");
+            const degreeTargetBox = document.getElementById("degreeTargetBox");
+
+            sectionHocPhan.style.display = "none";
+            sectionCourses.style.display = "none";
+            sectionGpaInfo.style.display = "none";
+            degreeTargetBox.style.display = "none";
+
+            if (type === "HocPhan") {
+                sectionHocPhan.style.display = "block";
+            }
+
+            if (type === "HocKy") {
+                sectionCourses.style.display = "block";
+            }
+
+            if (type === "TichLuy") {
+                sectionCourses.style.display = "block";
+                sectionGpaInfo.style.display = "block";
+            }
+
+            if (type === "KyVong") {
+                sectionGpaInfo.style.display = "block";
+                degreeTargetBox.style.display = "block";
+            }
+        }
+
+        document.getElementById("btnAddComponent").addEventListener("click", addComponent);
+        document.getElementById("btnAddCourse").addEventListener("click", addCourse);
+        document.getElementById("calculationType").addEventListener("change", updateCalculatorSections);
+
+        renderComponentRows();
+        renderCourseRows();
+        updateCalculatorSections();
+    </script>
+}

@@ -1,0 +1,410 @@
+@model List<UniTools.Models.TrainingCriterion>
+
+@{
+    ViewData["Title"] = "Điểm rèn luyện";
+    string semesterName = ViewBag.SemesterName as string ?? "HK1 năm học 2024-2025";
+    var semesters = ViewBag.Semesters as List<UniTools.Models.TrainingSemester> ?? new List<UniTools.Models.TrainingSemester>();
+    int totalCriteria = ViewBag.TotalCriteria is int tc ? tc : 0;
+    int completedCriteria = ViewBag.CompletedCriteria is int cc ? cc : 0;
+    int evidenceCount = ViewBag.EvidenceCount is int ec ? ec : 0;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h1 class="fw-bold mb-2">Điểm rèn luyện</h1>
+            <p class="text-muted mb-0">
+                Quản lý tiêu chí rèn luyện theo từng học kỳ, tự đánh dấu hoàn thành và lưu link minh chứng Google Drive/Google Docs.
+            </p>
+        </div>
+
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">
+            Quay lại
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-7">
+                    <form asp-action="Index" method="get">
+                        <label for="semesterName" class="form-label fw-semibold">Học kỳ đang xem</label>
+                        <select id="semesterName" name="semesterName" class="form-select" onchange="this.form.submit()">
+                            @foreach (var option in semesters)
+                            {
+                                if (option.Name == semesterName)
+                                {
+                                    <option value="@option.Name" selected>@option.Name</option>
+                                }
+                                else
+                                {
+                                    <option value="@option.Name">@option.Name</option>
+                                }
+                            }
+                        </select>
+                    </form>
+                </div>
+
+                <div class="col-lg-5 text-lg-end">
+                    <button type="button" class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#semesterManagerModal">
+                        Quản lý học kỳ
+                    </button>
+
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addCriterionModal">
+                        + Thêm tiêu chí
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Tổng tiêu chí</div>
+                    <h4 class="mb-0">@totalCriteria</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Đã hoàn thành</div>
+                    <h4 class="mb-0">@completedCriteria</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Đã có minh chứng</div>
+                    <h4 class="mb-0">@evidenceCount</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Danh sách tiêu chí - @semesterName</h5>
+            <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#addCriterionModal">
+                + Thêm tiêu chí
+            </button>
+        </div>
+
+        <div class="card-body">
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+                    <h5 class="fw-bold">Chưa có tiêu chí rèn luyện</h5>
+                    <p class="text-muted mb-3">
+                        Hãy thêm tiêu chí đầu tiên cho @semesterName để bắt đầu thống kê điểm rèn luyện.
+                    </p>
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addCriterionModal">
+                        + Thêm tiêu chí rèn luyện
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 150px;">Trạng thái</th>
+                                <th>Tiêu chí rèn luyện</th>
+                                <th style="width: 190px;">Minh chứng</th>
+                                <th style="width: 240px;" class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <form asp-action="ToggleCompleted" method="post" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="semesterName" value="@semesterName" />
+                                            <input type="hidden" name="isCompleted" value="false" />
+
+                                            <div class="form-check">
+                                                @if (item.IsCompleted)
+                                                {
+                                                    <input class="form-check-input" type="checkbox" name="isCompleted" value="true" checked onchange="this.form.submit()" />
+                                                }
+                                                else
+                                                {
+                                                    <input class="form-check-input" type="checkbox" name="isCompleted" value="true" onchange="this.form.submit()" />
+                                                }
+                                                <label class="form-check-label">
+                                                    Hoàn thành
+                                                </label>
+                                            </div>
+                                        </form>
+                                    </td>
+
+                                    <td>
+                                        <div class="fw-semibold">@item.Title</div>
+                                        <div class="text-muted small">@item.SemesterName</div>
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(item.EvidenceLink))
+                                        {
+                                            <a href="@item.EvidenceLink" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+                                                Xem minh chứng
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Chưa có</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#evidenceModal-@item.Id">
+                                            Minh chứng
+                                        </button>
+
+                                        <button type="button" class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editCriterionModal-@item.Id">
+                                            Sửa
+                                        </button>
+
+                                        <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteCriterionModal-@item.Id">
+                                            Xóa
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="semesterManagerModal" tabindex="-1" aria-labelledby="semesterManagerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="semesterManagerModalLabel">Quản lý học kỳ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+
+            <div class="modal-body">
+                <form asp-action="AddSemester" method="post" class="mb-4">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="currentSemesterName" value="@semesterName" />
+                    <label class="form-label fw-semibold">Thêm học kỳ mới</label>
+                    <div class="input-group">
+                        <input type="text" name="name" class="form-control" placeholder="Ví dụ: HK5 năm học 2026-2027" />
+                        <button type="submit" class="btn btn-success">Thêm</button>
+                    </div>
+                </form>
+
+                <div class="list-group">
+                    @foreach (var semester in semesters)
+                    {
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between gap-2 flex-wrap">
+                                <form asp-action="UpdateSemester" method="post" class="d-flex gap-2 flex-grow-1">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@semester.Id" />
+                                    <input type="hidden" name="currentSemesterName" value="@semesterName" />
+                                    <input type="text" name="name" value="@semester.Name" class="form-control" />
+                                    <button type="submit" class="btn btn-warning">Sửa</button>
+                                </form>
+
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Index" asp-route-semesterName="@semester.Name" class="btn btn-outline-primary">
+                                        Chọn
+                                    </a>
+
+                                    <form asp-action="DeleteSemester" method="post" class="m-0" onsubmit="return confirm('Bạn có chắc muốn xóa học kỳ này không? Các tiêu chí và minh chứng thuộc học kỳ này cũng sẽ bị xóa.');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@semester.Id" />
+                                        <input type="hidden" name="currentSemesterName" value="@semesterName" />
+                                        <button type="submit" class="btn btn-outline-danger">
+                                            Xóa
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addCriterionModal" tabindex="-1" aria-labelledby="addCriterionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="AddCriterion" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="semesterName" value="@semesterName" />
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addCriterionModalLabel">Thêm tiêu chí rèn luyện</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Học kỳ</label>
+                        <input type="text" class="form-control" value="@semesterName" disabled />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tiêu chí rèn luyện</label>
+                        <input type="text" name="title" class="form-control" placeholder="Ví dụ: Tham gia hoạt động của khoa" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Minh chứng Google Drive/Google Docs</label>
+                        <input type="url" name="evidenceLink" class="form-control" placeholder="Dán link minh chứng nếu có" />
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="isCompleted" value="true" id="addIsCompleted" />
+                        <label class="form-check-label" for="addIsCompleted">Đã hoàn thành</label>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success">Thêm tiêu chí</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@foreach (var item in Model)
+{
+    <div class="modal fade" id="editCriterionModal-@item.Id" tabindex="-1" aria-labelledby="editCriterionModalLabel-@item.Id" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form asp-action="UpdateCriterion" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <input type="hidden" name="semesterName" value="@semesterName" />
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editCriterionModalLabel-@item.Id">Sửa tiêu chí rèn luyện</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <label class="form-label fw-semibold">Tên tiêu chí</label>
+                        <input type="text" name="title" value="@item.Title" class="form-control" />
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-warning">Lưu thay đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="evidenceModal-@item.Id" tabindex="-1" aria-labelledby="evidenceModalLabel-@item.Id" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="evidenceModalLabel-@item.Id">Minh chứng</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p class="mb-2 fw-semibold">@item.Title</p>
+
+                    @if (!string.IsNullOrWhiteSpace(item.EvidenceLink))
+                    {
+                        <div class="mb-3">
+                            <a href="@item.EvidenceLink" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+                                Xem minh chứng hiện tại
+                            </a>
+                        </div>
+                    }
+
+                    <form asp-action="UpdateEvidence" method="post" class="mb-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="semesterName" value="@semesterName" />
+
+                        <label class="form-label fw-semibold">Link Google Drive/Google Docs</label>
+                        <div class="input-group">
+                            <input type="url" name="evidenceLink" value="@item.EvidenceLink" class="form-control" placeholder="Dán link minh chứng" />
+                            <button type="submit" class="btn btn-success">Lưu</button>
+                        </div>
+                    </form>
+
+                    @if (!string.IsNullOrWhiteSpace(item.EvidenceLink))
+                    {
+                        <form asp-action="ClearEvidence" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa minh chứng của tiêu chí này không? Tiêu chí rèn luyện vẫn được giữ lại.');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="hidden" name="semesterName" value="@semesterName" />
+                            <button type="submit" class="btn btn-outline-danger">
+                                Xóa minh chứng
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteCriterionModal-@item.Id" tabindex="-1" aria-labelledby="deleteCriterionModalLabel-@item.Id" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form asp-action="DeleteCriterion" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <input type="hidden" name="semesterName" value="@semesterName" />
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteCriterionModalLabel-@item.Id">Xóa tiêu chí rèn luyện</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p>Bạn có chắc muốn xóa tiêu chí này không?</p>
+                        <div class="alert alert-warning mb-0">
+                            <strong>@item.Title</strong><br />
+                            Link minh chứng của tiêu chí này cũng sẽ bị xóa theo.
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-danger">Xóa tiêu chí</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

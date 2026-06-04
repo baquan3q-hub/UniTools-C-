@@ -1,0 +1,34 @@
+@page
+@model PersonalDataModel
+@{
+    ViewData["Title"] = "Dữ liệu cá nhân";
+}
+
+<div class="container mt-4">
+    <h1>Tài khoản của tôi</h1>
+    <h4>Quản lý thông tin tài khoản</h4>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <partial name="_ManageNav" />
+        </div>
+
+        <div class="col-md-7">
+            <h2>Dữ liệu cá nhân</h2>
+
+            <p>
+                Tài khoản của bạn có chứa dữ liệu cá nhân mà bạn đã cung cấp. Trang này cho phép bạn tải xuống hoặc xóa dữ liệu đó.
+            </p>
+
+            <p class="fw-bold text-danger">
+                Việc xóa dữ liệu sẽ xóa vĩnh viễn tài khoản của bạn và không thể khôi phục.
+            </p>
+
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary" disabled>Tải xuống</button>
+                <button type="button" class="btn btn-danger" disabled>Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>

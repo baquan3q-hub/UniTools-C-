@@ -1,0 +1,64 @@
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    if (window.jQuery && window.jQuery.validator) {
+        function normalizeVietnameseNumber(value) {
+            if (value === null || value === undefined) {
+                return value;
+            }
+
+            value = String(value).trim().replaceAll(" ", "");
+
+            if (value.indexOf(",") >= 0 && value.indexOf(".") >= 0) {
+                const lastComma = value.lastIndexOf(",");
+                const lastDot = value.lastIndexOf(".");
+
+                if (lastComma > lastDot) {
+                    value = value.replaceAll(".", "").replace(",", ".");
+                } else {
+                    value = value.replaceAll(",", "");
+                }
+            } else {
+                value = value.replace(",", ".");
+            }
+
+            return value;
+        }
+
+        jQuery.validator.methods.number = function (value, element) {
+            if (this.optional(element)) {
+                return true;
+            }
+
+            return /^-?\d+(\.\d+)?$/.test(normalizeVietnameseNumber(value));
+        };
+
+        jQuery.validator.methods.range = function (value, element, param) {
+            if (this.optional(element)) {
+                return true;
+            }
+
+            const numberValue = parseFloat(normalizeVietnameseNumber(value));
+            return numberValue >= param[0] && numberValue <= param[1];
+        };
+
+        jQuery.extend(jQuery.validator.messages, {
+            required: "Vui lòng nhập thông tin này.",
+            remote: "Vui lòng kiểm tra lại thông tin này.",
+            email: "Vui lòng nhập email hợp lệ.",
+            url: "Vui lòng nhập đường dẫn hợp lệ.",
+            date: "Vui lòng nhập ngày hợp lệ.",
+            dateISO: "Vui lòng nhập ngày hợp lệ theo định dạng ISO.",
+            number: "Vui lòng nhập số hợp lệ. Bạn có thể dùng dấu chấm hoặc dấu phẩy.",
+            digits: "Vui lòng chỉ nhập chữ số.",
+            equalTo: "Giá trị nhập lại chưa khớp.",
+            maxlength: jQuery.validator.format("Vui lòng nhập không quá {0} ký tự."),
+            minlength: jQuery.validator.format("Vui lòng nhập ít nhất {0} ký tự."),
+            rangelength: jQuery.validator.format("Vui lòng nhập từ {0} đến {1} ký tự."),
+            range: jQuery.validator.format("Vui lòng nhập giá trị từ {0} đến {1}."),
+            max: jQuery.validator.format("Vui lòng nhập giá trị nhỏ hơn hoặc bằng {0}."),
+            min: jQuery.validator.format("Vui lòng nhập giá trị lớn hơn hoặc bằng {0}.")
+        });
+    }
+</script>

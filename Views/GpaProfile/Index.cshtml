@@ -1,0 +1,143 @@
+﻿@model UniTools.Models.GpaProfile
+
+@{
+    ViewData["Title"] = "Hồ sơ GPA";
+
+    var remainingCredits = Model.TotalCredits - Model.CompletedCredits;
+    double? requiredGpa = null;
+
+    if (remainingCredits > 0)
+    {
+        requiredGpa = ((Model.TargetGpa * Model.TotalCredits) - (Model.CurrentGpa * Model.CompletedCredits)) / remainingCredits;
+    }
+}
+
+<div class="container mt-4">
+    <h1 class="mb-3">Hồ sơ GPA</h1>
+    <p class="text-muted">
+        Lưu GPA tích lũy hiện tại, GPA tích lũy mục tiêu và số tín chỉ để UniTools tính toán mục tiêu học tập cho bạn.
+    </p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form asp-action="Save" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="UserId" />
+
+                        <div class="mb-3">
+                            <label asp-for="CurrentGpa" class="form-label"></label>
+                            <input asp-for="CurrentGpa" class="form-control" type="text" inputmode="decimal" autocomplete="off" />
+                            <span asp-validation-for="CurrentGpa" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CompletedCredits" class="form-label"></label>
+                            <input asp-for="CompletedCredits" class="form-control" />
+                            <span asp-validation-for="CompletedCredits" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TargetGpa" class="form-label"></label>
+                            <input asp-for="TargetGpa" class="form-control" type="text" inputmode="decimal" autocomplete="off" />
+                            <span asp-validation-for="TargetGpa" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TotalCredits" class="form-label"></label>
+                            <input asp-for="TotalCredits" class="form-control" />
+                            <span asp-validation-for="TotalCredits" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TargetRank" class="form-label"></label>
+                            <select asp-for="TargetRank" class="form-select">
+                                <option value="Xuất sắc">Xuất sắc</option>
+                                <option value="Giỏi">Giỏi</option>
+                                <option value="Khá">Khá</option>
+                                <option value="Trung bình">Trung bình</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Lưu hồ sơ GPA
+                        </button>
+
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">
+                            Quay lại
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Kết quả dự kiến</h5>
+
+                    <p>
+                        <strong>GPA tích lũy hiện tại:</strong> @Model.CurrentGpa.ToString("0.00")
+                    </p>
+
+                    <p>
+                        <strong>GPA tích lũy mục tiêu:</strong> @Model.TargetGpa.ToString("0.00")
+                    </p>
+
+                    <p>
+                        <strong>Tín chỉ đã tích lũy:</strong> @Model.CompletedCredits
+                    </p>
+
+                    <p>
+                        <strong>Tổng tín chỉ toàn khóa:</strong> @Model.TotalCredits
+                    </p>
+
+                    <p>
+                        <strong>Tín chỉ còn lại:</strong> @remainingCredits
+                    </p>
+
+                    @if (remainingCredits <= 0)
+                    {
+                        <div class="alert alert-warning">
+                            Số tín chỉ đã tích lũy cần nhỏ hơn tổng tín chỉ toàn khóa.
+                        </div>
+                    }
+                    else if (requiredGpa > 4)
+                    {
+                        <div class="alert alert-danger">
+                            Để đạt GPA tích lũy @Model.TargetGpa.ToString("0.00"), bạn cần GPA trung bình khoảng
+                            <strong>@requiredGpa?.ToString("0.00")</strong>
+                            cho phần tín chỉ còn lại. Mục tiêu này có thể rất khó vì vượt quá 4.0.
+                        </div>
+                    }
+                    else if (requiredGpa <= 0)
+                    {
+                        <div class="alert alert-success">
+                            Bạn đã đạt hoặc vượt GPA tích lũy mục tiêu hiện tại.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            Bạn cần đạt GPA trung bình khoảng
+                            <strong>@requiredGpa?.ToString("0.00")</strong>
+                            cho các tín chỉ còn lại để đạt mục tiêu.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

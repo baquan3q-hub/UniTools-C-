@@ -1,0 +1,48 @@
+﻿@model UniTools.Models.StudyNote
+
+@{
+    ViewData["Title"] = "Xóa ghi chú";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-3 text-danger">Xóa ghi chú</h1>
+
+    <div class="alert alert-warning">
+        Bạn có chắc chắn muốn xóa ghi chú này không?
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <h5>@Model.Title</h5>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Tag))
+            {
+                <p>
+                    <strong>Nhãn:</strong> @Model.Tag
+                </p>
+            }
+
+            <p>
+                <strong>Nội dung:</strong>
+            </p>
+
+            <p>@Model.Content</p>
+
+            <p class="text-muted small">
+                Ngày tạo: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+            </p>
+        </div>
+    </div>
+
+    <form asp-action="DeleteConfirmed" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <button type="submit" class="btn btn-danger">
+            Xóa
+        </button>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Hủy
+        </a>
+    </form>
+</div>

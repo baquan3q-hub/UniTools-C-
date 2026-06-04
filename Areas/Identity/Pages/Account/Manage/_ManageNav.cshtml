@@ -1,0 +1,26 @@
+@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? string.Empty;
+
+    string NavClass(string page)
+    {
+        return currentPage.EndsWith(page, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+    }
+}
+
+<ul class="nav nav-pills flex-column">
+    <li class="nav-item">
+        <a class='nav-link @NavClass("/Index")' asp-page="./Index">Hồ sơ</a>
+    </li>
+    <li class="nav-item">
+        <a class='nav-link @NavClass("/Email")' asp-page="./Email">Địa chỉ email</a>
+    </li>
+    <li class="nav-item">
+        <a class='nav-link @NavClass("/ChangePassword")' asp-page="./ChangePassword">Mật khẩu</a>
+    </li>
+    <li class="nav-item">
+        <a class='nav-link @NavClass("/TwoFactorAuthentication")' asp-page="./TwoFactorAuthentication">Xác thực hai lớp</a>
+    </li>
+    <li class="nav-item">
+        <a class='nav-link @NavClass("/PersonalData")' asp-page="./PersonalData">Dữ liệu cá nhân</a>
+    </li>
+</ul>

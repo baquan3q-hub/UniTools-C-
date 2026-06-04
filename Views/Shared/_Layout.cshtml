@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UniTools</title>
+    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    }
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <div class="container-xl">
+                <a class="navbar-brand brand-only" asp-area="" asp-controller="Home" asp-action="Index" aria-label="UniTools - Trang chủ">
+                    <img src="~/logo-unitools.svg" alt="UniTools" class="brand-img" />
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar"
+                        aria-expanded="false" aria-label="Mở hoặc đóng menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav mx-auto main-menu">
+                        <li class="nav-item"><a class="nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li class="nav-item"><a class="nav-link @(currentController == "Grade" ? "active" : "")" asp-controller="Grade" asp-action="Index">Tra cứu điểm</a></li>
+                        <li class="nav-item"><a class="nav-link @(currentController == "Tuition" ? "active" : "")" asp-controller="Tuition" asp-action="Index">Tra cứu học phí</a></li>
+                        <li class="nav-item"><a class="nav-link @(currentController == "Home" && currentAction == "Contact" ? "active" : "")" asp-controller="Home" asp-action="Contact">Liên hệ</a></li>
+                    </ul>
+
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="site-main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container-xl py-5">
+            <div class="row g-4">
+                <div class="col-md-6 col-xl-3">
+                    <img src="~/logo-unitools.svg" alt="UniTools" class="footer-logo-img mb-3" />
+                    <p class="footer-text mb-0">
+                        Website công cụ hỗ trợ sinh viên đại học, giúp tra cứu điểm, tính học phí và luyện tư duy lập trình cơ bản.
+                    </p>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <h6 class="footer-title">Điều hướng nhanh</h6>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li><a asp-controller="Grade" asp-action="Index">Tra cứu điểm</a></li>
+                        <li><a asp-controller="Tuition" asp-action="Index">Tra cứu học phí</a></li>
+                        <li><a asp-controller="Home" asp-action="Contact">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <h6 class="footer-title">Công cụ nổi bật</h6>
+                    <ul class="footer-links">
+                        <li><a asp-controller="ProgrammingTools" asp-action="Prime">Kiểm tra số nguyên tố</a></li>
+                        <li><a asp-controller="ProgrammingTools" asp-action="Factorial">Tính giai thừa</a></li>
+                        <li><a asp-controller="ProgrammingTools" asp-action="Equation">Giải phương trình</a></li>
+                        <li><a asp-controller="ProgrammingTools" asp-action="SortNumbers">Sắp xếp dãy số</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <h6 class="footer-title">Liên hệ</h6>
+                    <p class="footer-text mb-1">Quản trị viên: Nguyễn Minh Phúc</p>
+                    <p class="footer-text mb-1">Email: LaynheconA+monDuAn@gmail.com</p>
+                    <p class="footer-text mb-0">Số điện thoại: 0999999JQK</p>
+                </div>
+            </div>
+            <hr class="footer-divider" />
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-2 small footer-text">
+                <span>© 2026 UniTools. All rights reserved.</span>
+                <span>Phát triển bằng ASP.NET Core MVC – Visual Studio 2026.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

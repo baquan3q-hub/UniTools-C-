@@ -1,0 +1,73 @@
+@model UniTools.Models.TuitionViewModel
+@{
+    ViewData["Title"] = "Tra cứu học phí";
+    string Money(double value) => value.ToString("N0") + " VNĐ";
+}
+
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-title">Tra cứu học phí</h1>
+        <p class="lead text-secondary mb-0">Tính học phí dự kiến theo số tín chỉ đăng ký, đơn giá tín chỉ và mức miễn giảm.</p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <form asp-action="Index" method="post" class="form-card p-4 p-lg-5">
+                    @Html.AntiForgeryToken()
+                    <h3 class="fw-bold mb-4">Thông tin học phí</h3>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Credits" class="form-label fw-semibold"></label>
+                            <input asp-for="Credits" class="form-control form-control-lg" placeholder="Ví dụ: 15" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PricePerCredit" class="form-label fw-semibold"></label>
+                            <input asp-for="PricePerCredit" class="form-control form-control-lg" type="text" inputmode="decimal" placeholder="Ví dụ: 450000" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="DiscountPercent" class="form-label fw-semibold"></label>
+                            <input asp-for="DiscountPercent" class="form-control form-control-lg" type="text" inputmode="decimal" placeholder="Ví dụ: 10" />
+                        </div>
+                    </div>
+                    <div class="alert alert-info mt-4 mb-0">
+                        Công thức: <strong>Tổng học phí = Số tín chỉ × Đơn giá tín chỉ</strong>. Nếu có miễn giảm, hệ thống sẽ trừ trực tiếp vào tổng học phí.
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg px-4">Tính học phí</button>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4 ms-2">Về trang chủ</a>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-5">
+                <div class="result-card p-4 p-lg-5 sticky-top" style="top: 100px;">
+                    <h4 class="fw-bold mb-4">Kết quả tra cứu</h4>
+                    @if (Model.HasError)
+                    {
+                        <div class="alert alert-danger">
+                            <strong>@Model.ResultTitle</strong><br />@Model.ResultMessage
+                        </div>
+                    }
+                    else if (Model.HasResult)
+                    {
+                        <div class="mb-4">
+                            <div class="text-secondary">Số tiền cần đóng</div>
+                            <div class="result-value">@Money(Model.FinalAmount)</div>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item px-0 d-flex justify-content-between"><span>Tổng học phí ban đầu</span><strong>@Money(Model.TotalBeforeDiscount)</strong></div>
+                            <div class="list-group-item px-0 d-flex justify-content-between"><span>Tiền được giảm</span><strong>@Money(Model.DiscountAmount)</strong></div>
+                            <div class="list-group-item px-0 d-flex justify-content-between"><span>Miễn giảm</span><strong>@Model.DiscountPercent.ToString("0.##")%</strong></div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary mb-0">Kết quả sẽ hiển thị tại đây sau khi bạn nhập dữ liệu và bấm <strong>Tính học phí</strong>.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

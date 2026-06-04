@@ -1,0 +1,212 @@
+﻿@{
+    ViewData["Title"] = "Không gian của tôi";
+
+    bool hasGpaProfile = ViewBag.HasGpaProfile == true;
+    double currentGpa = (double)ViewBag.CurrentGpa;
+    double targetGpa = (double)ViewBag.TargetGpa;
+    double expectedSemesterGpa = (double)ViewBag.ExpectedSemesterGpa;
+    double? predictedCumulativeGpa = ViewBag.PredictedCumulativeGpa as double?;
+    double? distanceToTarget = ViewBag.DistanceToTarget as double?;
+    double targetProgressPercent = (double)ViewBag.TargetProgressPercent;
+}
+
+<div class="container mt-4">
+    <h1 class="mb-3">Không gian của tôi</h1>
+    <p class="text-muted">
+        Theo dõi GPA tích lũy, môn học sắp tới, ghi chú và tiến độ học tập của bạn.
+    </p>
+
+    <div class="row mt-4">
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>GPA tích lũy hiện tại</h5>
+                    @if (hasGpaProfile)
+                    {
+                        <h2>@currentGpa.ToString("0.00")</h2>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Chưa có hồ sơ GPA</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>GPA tích lũy mục tiêu</h5>
+                    @if (hasGpaProfile)
+                    {
+                        <h2>@targetGpa.ToString("0.00")</h2>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Chưa có mục tiêu</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>GPA học kỳ dự kiến</h5>
+                    @if ((int)ViewBag.TotalUpcomingCredits > 0)
+                    {
+                        <h2>@expectedSemesterGpa.ToString("0.00")</h2>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Chưa có môn sắp tới</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>GPA tích lũy sau học kỳ (dự kiến)</h5>
+                    @if (predictedCumulativeGpa != null)
+                    {
+                        <h2>@predictedCumulativeGpa.Value.ToString("0.00")</h2>
+                    }
+                    else if (hasGpaProfile)
+                    {
+                        <p class="text-muted mb-0">Cần thêm môn sắp tới</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Cần hồ sơ GPA</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Tiến độ mục tiêu</h5>
+
+                    @if (hasGpaProfile)
+                    {
+                        <p class="card-text mb-1">
+                            <strong>GPA tích lũy hiện tại:</strong> @currentGpa.ToString("0.00")
+                        </p>
+
+                        <p class="card-text mb-1">
+                            <strong>GPA tích lũy mục tiêu:</strong> @targetGpa.ToString("0.00")
+                        </p>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold">Tiến độ mục tiêu</span>
+                                <span class="fw-semibold">@targetProgressPercent.ToString("0")%</span>
+                            </div>
+                            <div class="progress" style="height: 18px;">
+                                <div class="progress-bar" role="progressbar" style="width: @targetProgressPercent.ToString("0")%;" aria-valuenow="@targetProgressPercent.ToString("0")" aria-valuemin="0" aria-valuemax="100">
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (predictedCumulativeGpa != null)
+                        {
+                            <p class="card-text mb-1">
+                                <strong>GPA tích lũy sau học kỳ (dự kiến):</strong> @predictedCumulativeGpa.Value.ToString("0.00")
+                            </p>
+                        }
+
+                        <p class="card-text mb-1">
+                            <strong>Tín chỉ đã tích lũy:</strong> @ViewBag.CompletedCredits
+                        </p>
+
+                        <p class="card-text mb-3">
+                            <strong>Tín chỉ còn lại:</strong> @ViewBag.RemainingCredits
+                        </p>
+
+                        @if (distanceToTarget != null && distanceToTarget.Value > 0)
+                        {
+                            <div class="alert alert-warning py-2">
+                                Bạn còn cách mục tiêu khoảng <strong>@distanceToTarget.Value.ToString("0.00")</strong> điểm GPA.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-success py-2">
+                                Bạn đang đạt hoặc vượt mục tiêu GPA đã đặt.
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="card-text">
+                            Bạn chưa có hồ sơ GPA. Hãy nhập GPA tích lũy hiện tại, GPA tích lũy mục tiêu và số tín chỉ để UniTools dự báo tiến độ học tập.
+                        </p>
+                    }
+
+                    <a asp-controller="GpaProfile" asp-action="Index" class="btn btn-primary">
+                        Cập nhật hồ sơ GPA
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Môn học sắp tới</h5>
+
+                    @if ((int)ViewBag.TotalUpcomingCourses > 0)
+                    {
+                        <p class="card-text mb-1">
+                            Bạn đã thêm <strong>@ViewBag.TotalUpcomingCourses</strong> môn học cho kỳ tiếp theo.
+                        </p>
+
+                        <p class="card-text mb-1">
+                            <strong>Tổng tín chỉ kỳ tới:</strong> @ViewBag.TotalUpcomingCredits
+                        </p>
+
+                        <p class="card-text mb-1">
+                            <strong>GPA học kỳ dự kiến:</strong> @expectedSemesterGpa.ToString("0.00")
+                        </p>
+
+                        <p class="card-text mb-3">
+                            <strong>GPA tích lũy sau học kỳ (dự kiến):</strong>
+                            @(predictedCumulativeGpa != null ? predictedCumulativeGpa.Value.ToString("0.00") : "Cần hồ sơ GPA")
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="card-text">
+                            Bạn chưa thêm môn học nào cho kỳ tiếp theo. Hãy thêm môn học, số tín chỉ và điểm kỳ vọng để UniTools dự báo GPA sau học kỳ.
+                        </p>
+                    }
+
+                    <a asp-controller="PlannedCourse" asp-action="Index" class="btn btn-primary">
+                        Cập nhật môn học
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Ghi chú học tập</h5>
+                    <p class="card-text">
+                        Hiện có <strong>@ViewBag.TotalNotes</strong> ghi chú,
+                        trong đó <strong>@ViewBag.PinnedNotes</strong> ghi chú đã ghim.
+                    </p>
+                    <a asp-controller="StudyNote" asp-action="Index" class="btn btn-primary">
+                        Quản lý ghi chú
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

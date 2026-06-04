@@ -1,0 +1,58 @@
+﻿@model UniTools.Models.PlannedCourse
+
+@{
+    ViewData["Title"] = "Xóa môn học";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-3 text-danger">Xóa môn học</h1>
+
+    <div class="alert alert-warning">
+        Bạn có chắc chắn muốn xóa môn học này không?
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <h5>@Model.CourseName</h5>
+
+            <p>
+                <strong>Số tín chỉ:</strong> @Model.Credits
+            </p>
+
+            <p>
+                <strong>Học kỳ:</strong> @Model.Semester
+            </p>
+
+            <p>
+                <strong>Điểm mong muốn hệ 4:</strong> @Model.ExpectedGrade4
+            </p>
+
+            <p>
+                <strong>Mức độ khó:</strong> @Model.Difficulty
+            </p>
+
+            <p>
+                <strong>Trạng thái:</strong> @Model.Status
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Note))
+            {
+                <p>
+                    <strong>Ghi chú:</strong> @Model.Note
+                </p>
+            }
+        </div>
+    </div>
+
+    <form asp-action="DeleteConfirmed" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <button type="submit" class="btn btn-danger">
+            Xóa
+        </button>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Hủy
+        </a>
+    </form>
+</div>

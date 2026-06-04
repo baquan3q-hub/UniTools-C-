@@ -1,0 +1,170 @@
+﻿@model List<UniTools.Models.PlannedCourse>
+
+@{
+    ViewData["Title"] = "Môn học sắp tới";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1>Môn học sắp tới</h1>
+            <p class="text-muted">
+                Lưu các môn học bạn chuẩn bị học trong kỳ tiếp theo để UniTools dự báo GPA tích lũy sau học kỳ (dự kiến).
+            </p>
+        </div>
+
+        <a asp-controller="PlannedCourse" asp-action="Create" class="btn btn-primary">
+            + Thêm môn học
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Tổng tín chỉ kỳ tới</h5>
+                    <h2>@ViewBag.TotalCredits</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>GPA học kỳ dự kiến</h5>
+                    <h2>@(((double)ViewBag.ExpectedGpa).ToString("0.00"))</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>GPA tích lũy hiện tại</h5>
+                    @if (ViewBag.CurrentGpa != null)
+                    {
+                        <h2>@(((double)ViewBag.CurrentGpa).ToString("0.00"))</h2>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Chưa có hồ sơ GPA</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>GPA tích lũy sau học kỳ (dự kiến)</h5>
+                    @if (ViewBag.PredictedGpa != null)
+                    {
+                        <h2>@(((double)ViewBag.PredictedGpa).ToString("0.00"))</h2>
+                    }
+                    else
+                    {
+                        @if (ViewBag.CurrentGpa != null)
+                        {
+                            <p class="text-muted mb-0">Cần thêm môn sắp tới</p>
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0">Cần hồ sơ GPA và môn sắp tới</p>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (ViewBag.PredictedGpa != null && ViewBag.TargetGpa != null)
+    {
+        double predictedGpa = (double)ViewBag.PredictedGpa;
+        double targetGpa = (double)ViewBag.TargetGpa;
+
+        if (predictedGpa >= targetGpa)
+        {
+            <div class="alert alert-success">
+                Nếu đạt đúng điểm mong muốn ở các môn sắp tới, GPA sau kỳ này có thể đạt hoặc vượt mục tiêu của bạn.
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                Nếu đạt đúng điểm mong muốn ở các môn sắp tới, GPA tích lũy sau học kỳ (dự kiến) là
+                <strong>@predictedGpa.ToString("0.00")</strong>,
+                vẫn còn cách mục tiêu
+                <strong>@((targetGpa - predictedGpa).ToString("0.00"))</strong>
+                điểm GPA.
+            </div>
+        }
+    }
+    else if (ViewBag.CurrentGpa == null)
+    {
+        <div class="alert alert-info">
+            Bạn chưa có hồ sơ GPA. Hãy nhập hồ sơ GPA để UniTools dự báo GPA tích lũy sau học kỳ (dự kiến).
+            <a asp-controller="GpaProfile" asp-action="Index">Mở hồ sơ GPA</a>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Bạn chưa thêm môn học nào cho kỳ tiếp theo.
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Tên môn</th>
+                    <th>Tín chỉ</th>
+                    <th>Học kỳ</th>
+                    <th>Điểm mong muốn hệ 4</th>
+                    <th>Mức độ khó</th>
+                    <th>Trạng thái</th>
+                    <th style="width: 160px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var course in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@course.CourseName</strong>
+                            @if (!string.IsNullOrWhiteSpace(course.Note))
+                            {
+                                <div class="text-muted small">@course.Note</div>
+                            }
+                        </td>
+                        <td>@course.Credits</td>
+                        <td>@course.Semester</td>
+                        <td>@course.ExpectedGrade4.ToString("0.00")</td>
+                        <td>@course.Difficulty</td>
+                        <td>@course.Status</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@course.Id" class="btn btn-sm btn-outline-primary">
+                                Sửa
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@course.Id" class="btn btn-sm btn-outline-danger">
+                                Xóa
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">
+        Quay lại Không gian của tôi
+    </a>
+</div>
